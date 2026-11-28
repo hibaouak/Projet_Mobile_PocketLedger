@@ -1,24 +1,87 @@
 package com.example.projet_mobile_gestion_budget_personnel;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.inputmethod.EditorInfo;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 public class Login extends AppCompatActivity {
+
+    private EditText editUsername;
+    private EditText editPassword;
+    private CheckBox checkRememberMe;
+    private SharedPreferences preferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        // Relier les composants Java à ceux de activity_login.xml.
+        editUsername = findViewById(R.id.editUsername);
+        editPassword = findViewById(R.id.editPassword);
+        checkRememberMe = findViewById(R.id.checkRememberMe);
+        Button btnLogin = findViewById(R.id.btnLogin);
+
+        preferences = getSharedPreferences("pocketledger_login", MODE_PRIVATE);
+
+        // Préremplir le nom si l'utilisateur l'a mémorisé.
+        if (savedInstanceState == null) {
+            String nomMemorise = preferences.getString("username", "");
+            editUsername.setText(nomMemorise);
+            checkRememberMe.setChecked(!nomMemorise.isEmpty());
+        }
+
+        btnLogin.setOnClickListener(v -> seConnecter());
+
+        // Le bouton « Terminé » du clavier permet aussi de se connecter.
+        editPassword.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                seConnecter();
+                return true;
+            }
+            return false;
         });
+    }
+
+    private void seConnecter() {
+        String username = editUsername.getText().toString().trim();
+        String password = editPassword.getText().toString();
+
+        if (username.isEmpty()) {
+            editUsername.setError("Saisissez votre nom d’utilisateur");
+            editUsername.requestFocus();
+            return;
+        }
+
+        if (password.isEmpty()) {
+            editPassword.setError("Saisissez votre mot de passe");
+            editPassword.requestFocus();
+            return;
+        }
+
+        // Compte fictif pour la démonstration du projet.
+        if (!username.equalsIgnoreCase("hiba") || !password.equals("1234")) {
+            editPassword.setError("Nom d’utilisateur ou mot de passe incorrect");
+            editPassword.requestFocus();
+            return;
+        }
+
+        if (checkRememberMe.isChecked()) {
+            preferences.edit().putString("username", username).apply();
+        } else {
+            preferences.edit().remove("username").apply();
+        }
+
+        // Le dashboard récupère le nom grâce à la clé "username".
+        Intent intent = new Intent(Login.this, DashboardActivity.class);
+        intent.putExtra("username", username);
+        startActivity(intent);
+        finish();
     }
 }
