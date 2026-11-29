@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PocketLedger — Fond des cartes Budgets
+     Responsable — Fatima Ouhsaine Ou Ichou -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#FFF9F0" />
+    <corners android:radius="24dp" />
+</shape>
