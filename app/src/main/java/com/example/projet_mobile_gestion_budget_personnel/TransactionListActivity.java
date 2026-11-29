@@ -7,6 +7,8 @@
  */
 package com.example.projet_mobile_gestion_budget_personnel;
 
+import com.example.projet_mobile_gestion_budget_personnel.BudgetData.Transaction;
+
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -47,9 +49,9 @@ public class TransactionListActivity extends AppCompatActivity {
     private static final int NB_FILTRES_TYPE = 3;
 
     private static final Comparator<Transaction> TRI_DATE =
-            (a, b) -> Long.compare(b.getDate(), a.getDate());
+            (a, b) -> Long.compare(b.date, a.date);
     private static final Comparator<Transaction> TRI_MONTANT =
-            (a, b) -> Long.compare(Math.abs(b.getMontantCentimes()), Math.abs(a.getMontantCentimes()));
+            (a, b) -> Long.compare(Math.abs(b.montantCentimes), Math.abs(a.montantCentimes));
 
     private Spinner spinnerFiltre;
     private TextView textTotal;
@@ -108,12 +110,14 @@ public class TransactionListActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) { }
         });
 
-        // Toucher une ligne : ouvrir le détail avec l’identifiant stable (jamais la position)
+        // Toucher une ligne : ouvrir le détail avec la position de la transaction dans la collection
+        // complète BudgetData.transactions (et non sa position dans la liste filtrée ou triée)
         listTransactions.setOnItemClickListener((parent, view, position, id) -> {
             Transaction t = adapter.getItem(position);
-            if (t != null) {
+            int index = BudgetData.transactions.indexOf(t);
+            if (index >= 0) {
                 Intent intent = new Intent(this, TransactionDetailActivity.class);
-                intent.putExtra(AddTransactionActivity.EXTRA_TRANSACTION_ID, t.getId());
+                intent.putExtra(AddTransactionActivity.EXTRA_TRANSACTION_INDEX, index);
                 startActivity(intent);
             }
         });
@@ -155,17 +159,17 @@ public class TransactionListActivity extends AppCompatActivity {
         for (Transaction t : BudgetData.transactions) {
             boolean garder;
             if (position == FILTRE_REVENUS) {
-                garder = t.isRevenu();
+                garder = t.montantCentimes > 0;
             } else if (position == FILTRE_DEPENSES) {
-                garder = t.getMontantCentimes() < 0;
+                garder = t.montantCentimes < 0;
             } else if (categorieChoisie != null) {
-                garder = categorieChoisie.equals(t.getCategorie());
+                garder = categorieChoisie.equals(t.categorie);
             } else {
                 garder = true;
             }
             if (garder) {
                 resultat.add(t);
-                total += t.getMontantCentimes();
+                total += t.montantCentimes;
             }
         }
 
@@ -174,7 +178,7 @@ public class TransactionListActivity extends AppCompatActivity {
 
         textCount.setText(getResources().getQuantityString(
                 R.plurals.nb_transactions, resultat.size(), resultat.size()));
-        textTotal.setText(BudgetData.formaterMontant(total, true));
+        textTotal.setText(TransactionUtils.formaterMontant(total, true));
     }
 
     // ------------------------------------------------------------------ menu d’options

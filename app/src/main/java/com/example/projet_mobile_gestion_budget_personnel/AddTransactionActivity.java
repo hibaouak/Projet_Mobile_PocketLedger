@@ -7,6 +7,8 @@
  */
 package com.example.projet_mobile_gestion_budget_personnel;
 
+import com.example.projet_mobile_gestion_budget_personnel.BudgetData.Transaction;
+
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.graphics.Color;
@@ -42,7 +44,7 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     // Clés et valeurs d’Intent convenues avec le groupe
     public static final String EXTRA_MODE = "mode";
-    public static final String EXTRA_TRANSACTION_ID = "transactionId";
+    public static final String EXTRA_TRANSACTION_INDEX = "transactionIndex";
     public static final String MODE_AJOUT = "ajout";
     public static final String MODE_MODIFICATION = "modification";
 
@@ -74,8 +76,9 @@ public class AddTransactionActivity extends AppCompatActivity {
         String mode = getIntent().getStringExtra(EXTRA_MODE);
         modeModification = MODE_MODIFICATION.equals(mode);
         if (modeModification) {
-            long id = getIntent().getLongExtra(EXTRA_TRANSACTION_ID, -1L);
-            aModifier = BudgetData.trouverParId(id);
+            int index = getIntent().getIntExtra(EXTRA_TRANSACTION_INDEX, -1);
+            aModifier = (index >= 0 && index < BudgetData.transactions.size())
+                    ? BudgetData.transactions.get(index) : null;
             if (aModifier == null) {
                 Toast.makeText(this, R.string.toast_not_found, Toast.LENGTH_SHORT).show();
                 finish();
@@ -171,16 +174,16 @@ public class AddTransactionActivity extends AppCompatActivity {
     /** Préremplit les champs en modification, ou les remet à zéro pour un ajout. */
     private void remplirFormulaire() {
         if (modeModification && aModifier != null) {
-            editTitre.setText(aModifier.getTitre());
-            editMontant.setText(BigDecimal.valueOf(Math.abs(aModifier.getMontantCentimes()), 2).toPlainString());
-            if (aModifier.isRevenu()) {
+            editTitre.setText(aModifier.titre);
+            editMontant.setText(BigDecimal.valueOf(Math.abs(aModifier.montantCentimes), 2).toPlainString());
+            if (aModifier.montantCentimes > 0) {
                 radioRevenu.setChecked(true);
             } else {
                 radioDepense.setChecked(true);
             }
-            spinnerCategorie.setSelection(indexCategorie(aModifier.getCategorie()));
-            checkRecurrente.setChecked(aModifier.isRecurrente());
-            calendrier.setTimeInMillis(aModifier.getDate());
+            spinnerCategorie.setSelection(indexCategorie(aModifier.categorie));
+            checkRecurrente.setChecked(TransactionUtils.estRecurrente(aModifier));
+            calendrier.setTimeInMillis(aModifier.date);
         } else {
             editTitre.setText("");
             editMontant.setText("");
@@ -205,8 +208,8 @@ public class AddTransactionActivity extends AppCompatActivity {
     }
 
     private void afficherDateHeure() {
-        textDate.setText(BudgetData.formaterDate(calendrier.getTimeInMillis()));
-        textHeure.setText(BudgetData.formaterHeure(calendrier.getTimeInMillis()));
+        textDate.setText(TransactionUtils.formaterDate(calendrier.getTimeInMillis()));
+        textHeure.setText(TransactionUtils.formaterHeure(calendrier.getTimeInMillis()));
     }
 
     private void choisirDate() {
@@ -270,15 +273,16 @@ public class AddTransactionActivity extends AppCompatActivity {
         boolean recurrente = checkRecurrente.isChecked();
 
         if (modeModification && aModifier != null) {
-            aModifier.setTitre(titre);
-            aModifier.setCategorie(categorie);
-            aModifier.setMontantCentimes(centimes);
-            aModifier.setDate(date);
-            aModifier.setRecurrente(recurrente);
+            aModifier.titre = titre;
+            aModifier.categorie = categorie;
+            aModifier.montantCentimes = centimes;
+            aModifier.date = date;
+            TransactionUtils.definirRecurrente(aModifier, recurrente);
             Toast.makeText(this, R.string.toast_updated, Toast.LENGTH_SHORT).show();
         } else {
-            BudgetData.transactions.add(new Transaction(
-                    BudgetData.nouvelId(), titre, categorie, centimes, date, recurrente));
+            Transaction nouvelle = new Transaction(titre, categorie, centimes, date);
+            TransactionUtils.definirRecurrente(nouvelle, recurrente);
+            BudgetData.transactions.add(nouvelle);
             Toast.makeText(this, R.string.toast_saved, Toast.LENGTH_SHORT).show();
         }
 

@@ -7,6 +7,8 @@
  */
 package com.example.projet_mobile_gestion_budget_personnel;
 
+import com.example.projet_mobile_gestion_budget_personnel.BudgetData.Transaction;
+
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,16 +53,16 @@ public class TransactionListAdapter extends ArrayAdapter<Transaction> {
 
         Transaction t = getItem(position);
         if (t != null) {
-            String titre = t.getTitre();
+            String titre = t.titre;
             h.initiale.setText(titre == null || titre.isEmpty()
                     ? "?" : titre.substring(0, 1).toUpperCase(Locale.getDefault()));
             h.titre.setText(titre);
-            h.categorie.setText(t.getCategorie());
-            h.date.setText(BudgetData.formaterDate(t.getDate()));
-            h.montant.setText(BudgetData.formaterMontant(t.getMontantCentimes(), true));
+            h.categorie.setText(t.categorie);
+            h.date.setText(TransactionUtils.formaterDate(t.date));
+            h.montant.setText(TransactionUtils.formaterMontant(t.montantCentimes, true));
             h.montant.setTextColor(ContextCompat.getColor(getContext(),
-                    t.isRevenu() ? R.color.pl_income : R.color.pl_expense));
-            h.recurrente.setVisibility(t.isRecurrente() ? View.VISIBLE : View.GONE);
+                    t.montantCentimes > 0 ? R.color.pl_income : R.color.pl_expense));
+            h.recurrente.setVisibility(TransactionUtils.estRecurrente(t) ? View.VISIBLE : View.GONE);
         }
         return convertView;
     }
