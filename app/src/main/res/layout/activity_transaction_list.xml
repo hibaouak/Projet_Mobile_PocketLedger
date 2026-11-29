@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : activity_transaction_list.xml
+ Description : Interface graphique de la liste des transactions (bandeau de solde, carte de filtre, ListView, bouton flottant)
+ Responsable(s) :
+ - Nom Prénom
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/pl_background"
+    tools:context=".TransactionListActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_login_header"
+            android:elevation="0dp"
+            android:minHeight="?attr/actionBarSize"
+            android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+            app:contentInsetStartWithNavigation="0dp"
+            app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
+
+            <TextView
+                android:id="@+id/toolbarTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:textColor="@color/pl_on_header"
+                android:textSize="22sp"
+                tools:text="Mes transactions" />
+
+        </androidx.appcompat.widget.Toolbar>
+
+        <!-- Bandeau bordeaux : solde et nombre de transactions de la sélection -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_login_header"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="52dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.04"
+                android:text="@string/label_selection_balance"
+                android:textColor="@color/pl_on_header_secondary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/textTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="serif"
+                android:textColor="@color/pl_on_header"
+                android:textSize="36sp"
+                tools:text="+1 450,00 MAD" />
+
+            <TextView
+                android:id="@+id/textCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/pl_on_header_secondary"
+                android:textSize="14sp"
+                tools:text="5 transactions" />
+
+        </LinearLayout>
+
+        <!-- Carte ivoire du filtre, légèrement superposée au bandeau -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="-30dp"
+            android:layout_marginEnd="20dp"
+            android:background="@drawable/bg_login_card"
+            android:elevation="5dp"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/spinnerFiltre"
+                android:text="@string/label_filter"
+                android:textColor="@color/pl_text_label"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinnerFiltre"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_spinner"
+                android:backgroundTint="@null"
+                android:minHeight="54dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="44dp"
+                android:popupBackground="@drawable/bg_login_card" />
+
+        </LinearLayout>
+
+        <ListView
+            android:id="@+id/listTransactions"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:overScrollMode="never"
+            android:paddingTop="12dp"
+            android:paddingBottom="100dp"
+            android:scrollbars="none"
+            tools:itemCount="4"
+            tools:listitem="@layout/item_transaction_list" />
+
+        <TextView
+            android:id="@+id/textEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:padding="32dp"
+            android:text="@string/empty_transactions"
+            android:textColor="@color/pl_text_subtitle"
+            android:textSize="16sp"
+            tools:visibility="gone" />
+
+    </LinearLayout>
+
+    <!-- Bouton flottant : ajouter une transaction -->
+    <ImageButton
+        android:id="@+id/btnAddTransaction"
+        android:layout_width="62dp"
+        android:layout_height="62dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        android:background="@drawable/bg_fab"
+        android:contentDescription="@string/cd_add_transaction"
+        android:elevation="8dp"
+        android:scaleType="center"
+        android:src="@drawable/ic_add" />
+
+</FrameLayout>

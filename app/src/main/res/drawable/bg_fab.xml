@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : bg_fab.xml
+ Description : Bouton rond flottant en dégradé bordeaux avec effet ripple
+ Responsable(s) :
+ - Nom Prénom
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/pl_ripple">
+
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:angle="45"
+                android:startColor="@color/pl_button_start"
+                android:endColor="@color/pl_button_end" />
+        </shape>
+    </item>
+
+</ripple>

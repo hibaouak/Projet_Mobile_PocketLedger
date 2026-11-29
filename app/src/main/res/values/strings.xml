@@ -1,3 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : strings.xml
+ Description : Textes de l’application (écrans F3 liste et F4 formulaire)
+ Responsable(s) :
+ - Nom Prénom
+-->
 <resources>
     <string name="app_name">Projet_Mobile_Gestion_budget_personnel</string>
+
+    <!-- ===== F3 : Liste des transactions ===== -->
+    <string name="title_transaction_list">Mes transactions</string>
+    <string name="label_filter">Filtrer par</string>
+    <string name="empty_transactions">Aucune transaction à afficher pour ce filtre.</string>
+    <string name="badge_recurrente">Récurrente</string>
+    <string name="cd_add_transaction">Ajouter une transaction</string>
+    <string name="label_selection_balance">Solde de la sélection</string>
+    <string name="menu_sort_date">Trier par date</string>
+    <string name="menu_sort_amount">Trier par montant</string>
+    <string name="toast_sorted_date">Tri par date : les plus récentes d’abord</string>
+    <string name="toast_sorted_amount">Tri par montant : les plus élevés d’abord</string>
+
+    <plurals name="nb_transactions">
+        <item quantity="one">%d transaction</item>
+        <item quantity="other">%d transactions</item>
+    </plurals>
+
+    <string-array name="filtre_types">
+        <item>Toutes les transactions</item>
+        <item>Revenus uniquement</item>
+        <item>Dépenses uniquement</item>
+    </string-array>
+
+    <string-array name="categories">
+        <item>Alimentation</item>
+        <item>Transport</item>
+        <item>Logement</item>
+        <item>Factures</item>
+        <item>Loisirs</item>
+        <item>Santé</item>
+        <item>Salaire</item>
+        <item>Épargne</item>
+        <item>Autre</item>
+    </string-array>
+
+    <!-- ===== F4 : Ajout / modification ===== -->
+    <string name="title_add_transaction">Nouvelle transaction</string>
+    <string name="title_edit_transaction">Modifier la transaction</string>
+    <string name="form_subtitle">Renseignez les informations de l’opération.</string>
+    <string name="label_titre">Intitulé</string>
+    <string name="hint_titre">Ex. Courses Marjane</string>
+    <string name="label_montant">Montant (MAD)</string>
+    <string name="hint_montant">Ex. 35,50</string>
+    <string name="label_type">Type d’opération</string>
+    <string name="type_depense">Dépense</string>
+    <string name="type_revenu">Revenu</string>
+    <string name="label_categorie">Catégorie</string>
+    <string name="label_date">Date</string>
+    <string name="label_heure">Heure</string>
+    <string name="check_recurrente">Transaction récurrente (chaque mois)</string>
+    <string name="btn_save">Enregistrer</string>
+    <string name="btn_update">Mettre à jour</string>
+    <string name="btn_cancel">Annuler</string>
+    <string name="menu_reset">Réinitialiser le formulaire</string>
+    <string name="menu_now">Date et heure actuelles</string>
+    <string name="error_titre">Saisissez un intitulé.</string>
+    <string name="error_montant">Saisissez un montant valide supérieur à 0.</string>
+    <string name="toast_saved">Transaction enregistrée.</string>
+    <string name="toast_updated">Transaction mise à jour.</string>
+    <string name="toast_not_found">Transaction introuvable.</string>
 </resources>

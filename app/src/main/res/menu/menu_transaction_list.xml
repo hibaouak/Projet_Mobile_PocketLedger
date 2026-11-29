@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : menu_transaction_list.xml
+ Description : Menu d’options de la liste : tri par date ou par montant
+ Responsable(s) :
+ - Nom Prénom
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_sort_date"
+        android:title="@string/menu_sort_date"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_sort_amount"
+        android:title="@string/menu_sort_amount"
+        app:showAsAction="never" />
+
+</menu>

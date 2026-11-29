@@ -1,5 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : colors.xml
+ Description : Palette de couleurs de l’application (reprend celle de l’écran de connexion)
+ Responsable(s) :
+ - Nom Prénom
+-->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- En-tête bordeaux -->
+    <color name="pl_header_start">#381521</color>
+    <color name="pl_header_center">#60243B</color>
+    <color name="pl_header_end">#88445A</color>
+    <color name="pl_on_header">#FFF8EE</color>
+    <color name="pl_on_header_secondary">#F1DAD2</color>
+
+    <!-- Fonds, cartes et champs -->
+    <color name="pl_background">#F3EBDF</color>
+    <color name="pl_card">#FFFBF5</color>
+    <color name="pl_card_stroke">#E7DACB</color>
+    <color name="pl_field">#F8F1E7</color>
+    <color name="pl_field_stroke">#D5C5B5</color>
+    <color name="pl_field_focus">#FFFCF8</color>
+    <color name="pl_field_focus_stroke">#843B52</color>
+
+    <!-- Boutons -->
+    <color name="pl_button_start">#542035</color>
+    <color name="pl_button_end">#80364E</color>
+    <color name="pl_on_button">#FFF8F1</color>
+    <color name="pl_primary">#722C43</color>
+    <color name="pl_ripple">#38FFFFFF</color>
+    <color name="pl_ripple_dark">#1F722C43</color>
+
+    <!-- Textes -->
+    <color name="pl_text_title">#441D2A</color>
+    <color name="pl_text_subtitle">#705E59</color>
+    <color name="pl_text_label">#482F34</color>
+    <color name="pl_text_input">#38272B</color>
+    <color name="pl_text_hint">#796963</color>
+    <color name="pl_text_secondary">#59464A</color>
+
+    <!-- Liste des transactions -->
+    <color name="pl_row_pressed">#F1E4D4</color>
+    <color name="pl_chip_bg">#EFE0D2</color>
+    <color name="pl_income">#3E7C59</color>
+    <color name="pl_expense">#A23B3B</color>
 </resources>
