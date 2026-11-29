@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="categories">
+        <item>Alimentation</item>
+        <item>Transport</item>
+        <item>Logement</item>
+        <item>Santé</item>
+        <item>Loisirs</item>
+        <item>Éducation</item>
+        <item>Salaire</item>
+        <item>Autre</item>
+    </string-array>
+    <string-array name="currencies">
+        <item>MAD</item>
+        <item>EUR</item>
+        <item>USD</item>
+    </string-array>
+</resources>
