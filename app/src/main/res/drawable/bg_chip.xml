@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : bg_chip.xml
+ Description : Pastille sable qui affiche la catégorie
+ Responsable(s) :
+ - Nom Prénom
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <solid android:color="@color/pl_chip_bg" />
+    <corners android:radius="10dp" />
+
+</shape>

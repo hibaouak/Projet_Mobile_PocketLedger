@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : menu_add_transaction.xml
+ Description : Menu d’options du formulaire : réinitialiser ou mettre la date et l’heure actuelles
+ Responsable(s) :
+ - Nom Prénom
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_reset"
+        android:title="@string/menu_reset"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_now"
+        android:title="@string/menu_now"
+        app:showAsAction="never" />
+
+</menu>

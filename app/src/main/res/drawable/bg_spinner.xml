@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : bg_spinner.xml
+ Description : Fond d’un Spinner : même style que les champs de connexion avec une flèche
+ Responsable(s) :
+ - Nom Prénom
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <selector>
+            <item android:state_pressed="true">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/pl_field_focus" />
+                    <corners android:radius="14dp" />
+                    <stroke
+                        android:width="2dp"
+                        android:color="@color/pl_field_focus_stroke" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/pl_field" />
+                    <corners android:radius="14dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="@color/pl_field_stroke" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+
+    <item
+        android:drawable="@drawable/ic_arrow_drop_down"
+        android:end="12dp"
+        android:gravity="end|center_vertical" />
+
+</layer-list>
