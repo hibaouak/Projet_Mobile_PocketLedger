@@ -35,6 +35,11 @@
 
         <activity android:name=".TransactionDetailActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".TransactionListActivity" android:exported="false" />
+<activity
+    android:name=".AddTransactionActivity"
+    android:exported="false"
+    android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
