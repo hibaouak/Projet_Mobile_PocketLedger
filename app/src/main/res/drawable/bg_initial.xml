@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PocketLedger
+ Fichier : bg_initial.xml
+ Description : Pastille ronde sable qui contient l’initiale de la transaction
+ Responsable(s) :
+ - Nom Prénom
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+
+    <solid android:color="@color/pl_chip_bg" />
+
+</shape>

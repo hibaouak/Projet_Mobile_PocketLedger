@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pl_burgundy_dark">#4A1C2E</color>
+    <color name="pl_burgundy_light">#8A3B52</color>
+    <color name="pl_burgundy">#6B2D3E</color>
+    <color name="pl_background">#F2E9E1</color>
+    <color name="pl_card">#FFFAF2</color>
+    <color name="pl_input">#F7EFE6</color>
+    <color name="pl_input_border">#E2D6CB</color>
+    <color name="pl_text">#2E1A20</color>
+    <color name="pl_text_hint">#6F645E</color>
+    <color name="pl_expense">#A63A3A</color>
+    <color name="pl_radio">#5E4B9E</color>
+    <color name="pl_header_soft">#F1DAD2</color>
+    <color name="pl_underline">#D8B6A4</color>
+    <color name="pl_divider">#EFE4DA</color>
+    <color name="pl_switch_off">#CDBFB4</color>
+</resources>
