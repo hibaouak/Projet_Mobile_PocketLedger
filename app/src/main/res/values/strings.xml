@@ -4,10 +4,10 @@
  Fichier : strings.xml
  Description : Textes de l’application (écrans F3 liste et F4 formulaire)
  Responsable(s) :
- - Nom Prénom
+ - Toute l’équipe
 -->
 <resources>
-    <string name="app_name">Projet_Mobile_Gestion_budget_personnel</string>
+    <string name="app_name">PocketLedger</string>
 
     <!-- ===== F3 : Liste des transactions ===== -->
     <string name="title_transaction_list">Mes transactions</string>
@@ -44,13 +44,30 @@
         <item>Autre</item>
     </string-array>
 
+    <!-- ===== F6 et F7 : budgets et statistiques ===== -->
+    <string-array name="categories_budget">
+        <item>Alimentation</item>
+        <item>Transport</item>
+        <item>Logement</item>
+        <item>Factures</item>
+        <item>Loisirs</item>
+        <item>Santé</item>
+        <item>Épargne</item>
+        <item>Autre</item>
+    </string-array>
+
+    <string-array name="periodes">
+        <item>Aujourd’hui</item>
+        <item>Ce mois</item>
+    </string-array>
+
     <!-- ===== F4 : Ajout / modification ===== -->
     <string name="title_add_transaction">Nouvelle transaction</string>
     <string name="title_edit_transaction">Modifier la transaction</string>
     <string name="form_subtitle">Renseignez les informations de l’opération.</string>
     <string name="label_titre">Intitulé</string>
     <string name="hint_titre">Ex. Courses Marjane</string>
-    <string name="label_montant">Montant (MAD)</string>
+    <string name="label_montant">Montant</string>
     <string name="hint_montant">Ex. 35,50</string>
     <string name="label_type">Type d’opération</string>
     <string name="type_depense">Dépense</string>
@@ -68,5 +85,16 @@
     <string name="error_montant">Saisissez un montant valide supérieur à 0.</string>
     <string name="toast_saved">Transaction enregistrée.</string>
     <string name="toast_updated">Transaction mise à jour.</string>
+    <string name="menu_modifier">Modifier</string>
+    <string name="menu_supprimer">Supprimer</string>
+    <string name="toast_deleted">Transaction supprimée.</string>
+    <string name="toast_error">Erreur : l’opération a échoué.</string>
     <string name="toast_not_found">Transaction introuvable.</string>
+
+    <!-- ===== F8 : Paramètres ===== -->
+    <string-array name="currencies">
+        <item>MAD</item>
+        <item>EUR</item>
+        <item>USD</item>
+    </string-array>
 </resources>

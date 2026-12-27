@@ -4,15 +4,12 @@
  Fichier : colors.xml
  Description : Palette de couleurs de l’application (reprend celle de l’écran de connexion)
  Responsable(s) :
- - Nom Prénom
+ - Toute l’équipe
 -->
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
 
     <!-- En-tête bordeaux -->
     <color name="pl_header_start">#381521</color>
-    <color name="pl_header_center">#60243B</color>
     <color name="pl_header_end">#88445A</color>
     <color name="pl_on_header">#FFF8EE</color>
     <color name="pl_on_header_secondary">#F1DAD2</color>
@@ -47,4 +44,15 @@
     <color name="pl_chip_bg">#EFE0D2</color>
     <color name="pl_income">#3E7C59</color>
     <color name="pl_expense">#A23B3B</color>
+
+    <!-- Paramètres et détail -->
+    <color name="pl_burgundy_dark">#4A1C2E</color>
+    <color name="pl_burgundy_light">#8A3B52</color>
+    <color name="pl_burgundy">#6B2D3E</color>
+    <color name="pl_input">#F7EFE6</color>
+    <color name="pl_input_border">#E2D6CB</color>
+    <color name="pl_text">#2E1A20</color>
+    <color name="pl_header_soft">#F1DAD2</color>
+    <color name="pl_divider">#EFE4DA</color>
+    <color name="pl_switch_off">#CDBFB4</color>
 </resources>

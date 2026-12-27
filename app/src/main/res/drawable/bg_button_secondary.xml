@@ -4,7 +4,7 @@
  Fichier : bg_button_secondary.xml
  Description : Bouton secondaire : contour bordeaux et fond transparent
  Responsable(s) :
- - Nom Prénom
+ - Toute l’équipe
 -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="@color/pl_ripple_dark">

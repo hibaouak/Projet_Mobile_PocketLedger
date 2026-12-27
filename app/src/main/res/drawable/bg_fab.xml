@@ -4,7 +4,7 @@
  Fichier : bg_fab.xml
  Description : Bouton rond flottant en dégradé bordeaux avec effet ripple
  Responsable(s) :
- - Nom Prénom
+ - Toute l’équipe
 -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="@color/pl_ripple">

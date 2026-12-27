@@ -2,9 +2,9 @@
 <!--
  Projet : PocketLedger
  Fichier : bg_initial.xml
- Description : Pastille ronde sable qui contient l’initiale de la transaction
+ Description : Pastille ronde sable qui contient l’icône de la catégorie
  Responsable(s) :
- - Nom Prénom
+ - Toute l’équipe
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
