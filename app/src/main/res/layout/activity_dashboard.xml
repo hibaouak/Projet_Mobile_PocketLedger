@@ -11,12 +11,20 @@
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbarDashboard"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
         android:background="#481B2E"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
-        app:title="Tableau de bord"
-        app:titleTextColor="#FFF8EE" />
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:text="Tableau de bord"
+            android:textColor="#FFF8EE"
+            android:textSize="22sp" />
+    </androidx.appcompat.widget.Toolbar>
 
     <!-- En Java, ce bloc devient l'en-tête défilant de la ListView. -->
     <LinearLayout
@@ -43,7 +51,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/bg_login_header"
+            android:background="@drawable/bg_entete"
             android:orientation="vertical"
             android:padding="22dp">
 
@@ -87,7 +95,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="5dp"
-                android:background="@drawable/bg_login_card"
+                android:background="@drawable/bg_carte_bord"
                 android:orientation="vertical"
                 android:padding="14dp">
 
@@ -114,7 +122,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="5dp"
-                android:background="@drawable/bg_login_card"
+                android:background="@drawable/bg_carte_bord"
                 android:orientation="vertical"
                 android:padding="14dp">
 
@@ -199,10 +207,14 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:divider="#DECEC2"
-        android:dividerHeight="1dp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"
         android:headerDividersEnabled="false"
         android:theme="@style/ThemeOverlay.AppCompat.Light"
-        tools:listitem="@android:layout/simple_list_item_2" />
+        tools:listitem="@layout/item_transaction_list" />
+
+    <include layout="@layout/nav_bar" />
 
 </LinearLayout>

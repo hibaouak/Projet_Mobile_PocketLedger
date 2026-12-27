@@ -78,6 +78,12 @@ public class Login extends AppCompatActivity {
             preferences.edit().remove("username").apply();
         }
 
+        // Premier accès : ce nom devient celui du profil (modifiable dans Paramètres).
+        SharedPreferences profil = getSharedPreferences(SettingsActivity.PREFS, MODE_PRIVATE);
+        if (profil.getString("user_name", "").isEmpty()) {
+            profil.edit().putString("user_name", username).apply();
+        }
+
         // Le dashboard récupère le nom grâce à la clé "username".
         Intent intent = new Intent(Login.this, DashboardActivity.class);
         intent.putExtra("username", username);

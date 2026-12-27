@@ -79,4 +79,101 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("montantCentimes", montantCentimes);
         return db.insert("budgets", null, values);
     }
+
+    // =============================================== SELECT - Responsable : Hiba
+
+    /** Toutes les transactions, de la plus récente à la plus ancienne. */
+    public ArrayList<Transaction> afficherTransactions() {
+        ArrayList<Transaction> liste = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM transactions ORDER BY date DESC, id DESC", null);
+        while (c.moveToNext()) {
+            liste.add(lireLigne(c));
+        }
+        c.close();
+        return liste;
+    }
+
+    /** Une seule transaction, ou null si l'id n'existe pas. */
+    public Transaction chercherTransaction(long id) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM transactions WHERE id = ?",
+                new String[]{String.valueOf(id)});
+        Transaction t = null;
+        if (c.moveToFirst()) {
+            t = lireLigne(c);
+        }
+        c.close();
+        return t;
+    }
+
+    /** Total des revenus entre deux dates (debut inclus, fin exclue), en centimes. */
+    public long totalRevenus(long debut, long fin) {
+        return lireTotal("SELECT SUM(montantCentimes) FROM transactions " +
+                        "WHERE montantCentimes > 0 AND date >= ? AND date < ?",
+                new String[]{String.valueOf(debut), String.valueOf(fin)});
+    }
+
+    /**
+     * Dépenses regroupées par catégorie entre deux dates : colonnes « categorie » et « total ».
+     * L'écran qui appelle cette méthode doit fermer le Cursor.
+     */
+    public Cursor depensesParCategorie(long debut, long fin) {
+        SQLiteDatabase db = getReadableDatabase();
+        return db.rawQuery("SELECT categorie, SUM(-montantCentimes) AS total FROM transactions " +
+                        "WHERE montantCentimes < 0 AND date >= ? AND date < ? " +
+                        "GROUP BY categorie ORDER BY total DESC",
+                new String[]{String.valueOf(debut), String.valueOf(fin)});
+    }
+
+    /** Les 5 dernières transactions pour SimpleCursorAdapter : la colonne _id est obligatoire. */
+    public Cursor dernieresTransactions() {
+        SQLiteDatabase db = getReadableDatabase();
+        return db.rawQuery("SELECT id AS _id, titre, categorie, montantCentimes, date, recurrente " +
+                "FROM transactions ORDER BY date DESC, id DESC LIMIT 5", null);
+    }
+
+    /** Solde de toutes les transactions, en centimes. */
+    public long solde() {
+        return lireTotal("SELECT SUM(montantCentimes) FROM transactions", null);
+    }
+
+    /** Total des dépenses entre deux dates (debut inclus, fin exclue), en centimes positifs. */
+    public long totalDepenses(long debut, long fin) {
+        return lireTotal("SELECT SUM(-montantCentimes) FROM transactions " +
+                        "WHERE montantCentimes < 0 AND date >= ? AND date < ?",
+                new String[]{String.valueOf(debut), String.valueOf(fin)});
+    }
+
+    /** Dépenses d'une catégorie, sans compter la transaction idExclu (-1 = tout compter). */
+    public long depensesCategorie(String categorie, long debut, long fin, long idExclu) {
+        return lireTotal("SELECT SUM(-montantCentimes) FROM transactions " +
+                        "WHERE montantCentimes < 0 AND categorie = ? AND date >= ? AND date < ? AND id <> ?",
+                new String[]{categorie, String.valueOf(debut), String.valueOf(fin), String.valueOf(idExclu)});
+    }
+
+    /** Budget mensuel d'une catégorie en centimes, 0 si aucun budget n'est défini. */
+    public long chercherBudget(String categorie) {
+        return lireTotal("SELECT montantCentimes FROM budgets WHERE categorie = ?",
+                new String[]{categorie});
+    }
+
+    /** Lit un seul nombre : la première colonne de la première ligne, ou 0. */
+    private long lireTotal(String sql, String[] valeurs) {
+        Cursor c = getReadableDatabase().rawQuery(sql, valeurs);
+        long total = c.moveToFirst() ? c.getLong(0) : 0;
+        c.close();
+        return total;
+    }
+
+    /** Transforme la ligne actuelle du Cursor en objet Transaction. */
+    private Transaction lireLigne(Cursor c) {
+        return new Transaction(
+                c.getLong(c.getColumnIndexOrThrow("id")),
+                c.getString(c.getColumnIndexOrThrow("titre")),
+                c.getString(c.getColumnIndexOrThrow("categorie")),
+                c.getLong(c.getColumnIndexOrThrow("montantCentimes")),
+                c.getLong(c.getColumnIndexOrThrow("date")),
+                c.getInt(c.getColumnIndexOrThrow("recurrente")) == 1);
+    }
 }
