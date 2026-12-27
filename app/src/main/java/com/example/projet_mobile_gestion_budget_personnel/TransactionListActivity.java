@@ -3,7 +3,7 @@
  * Fichier : TransactionListActivity.java
  * Description : F3 : liste des transactions (ListView + ArrayAdapter), filtre par Spinner, tri par menu et ouverture du détail
  * Responsable(s) :
- * - Nom Prénom
+ * - Fatima azzehra
  */
 package com.example.projet_mobile_gestion_budget_personnel;
 
@@ -19,6 +19,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ImageButton;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -26,6 +27,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -57,6 +59,7 @@ public class TransactionListActivity extends AppCompatActivity {
     private TextView textTotal;
     private TextView textCount;
     private TransactionListAdapter adapter;
+    private DatabaseHelper databaseHelper;
     private Comparator<Transaction> triActuel = TRI_DATE;
 
     @Override
@@ -64,6 +67,7 @@ public class TransactionListActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT));
         setContentView(R.layout.activity_transaction_list);
+        Navigator.installerBarre(this, Navigator.TRANSACTION_LIST);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         TextView toolbarTitle = findViewById(R.id.toolbarTitle);
@@ -74,6 +78,8 @@ public class TransactionListActivity extends AppCompatActivity {
         }
         toolbarTitle.setText(R.string.title_transaction_list);
         gererInsets(findViewById(R.id.main), toolbar);
+
+        databaseHelper = new DatabaseHelper(this);
 
         spinnerFiltre = findViewById(R.id.spinnerFiltre);
         textTotal = findViewById(R.id.textTotal);
@@ -110,16 +116,22 @@ public class TransactionListActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) { }
         });
 
-        // Toucher une ligne : ouvrir le détail avec la position de la transaction dans la collection
-        // complète BudgetData.transactions (et non sa position dans la liste filtrée ou triée)
+        // Toucher une ligne : ouvrir le détail avec l'id de la transaction dans la base
+        // (et non sa position dans la liste filtrée ou triée)
         listTransactions.setOnItemClickListener((parent, view, position, id) -> {
             Transaction t = adapter.getItem(position);
-            int index = BudgetData.transactions.indexOf(t);
-            if (index >= 0) {
+            if (t != null) {
                 Intent intent = new Intent(this, TransactionDetailActivity.class);
-                intent.putExtra(AddTransactionActivity.EXTRA_TRANSACTION_INDEX, index);
+                intent.putExtra(Navigator.EXTRA_ID, t.id);
                 startActivity(intent);
             }
+        });
+
+        // Appui long : PopupMenu Modifier / Supprimer
+        listTransactions.setOnItemLongClickListener((parent, view, position, id) -> {
+            Transaction t = adapter.getItem(position);
+            if (t != null) ouvrirMenu(view, t);
+            return true;   // clic long traité : le clic simple ne s'exécute pas
         });
 
         // Bouton « + » : formulaire vide
@@ -135,6 +147,48 @@ public class TransactionListActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         appliquerFiltre();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
+    }
+
+    // ------------------------------------------------------------------ PopupMenu d'une ligne
+
+    private void ouvrirMenu(View ligne, Transaction t) {
+        PopupMenu popup = new PopupMenu(this, ligne);
+        popup.getMenuInflater().inflate(R.menu.menu_transaction_ligne, popup.getMenu());
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_modifier) {
+                Intent intent = new Intent(this, AddTransactionActivity.class);
+                intent.putExtra(AddTransactionActivity.EXTRA_MODE, AddTransactionActivity.MODE_MODIFICATION);
+                intent.putExtra(Navigator.EXTRA_ID, t.id);
+                startActivity(intent);
+                return true;
+            }
+            if (item.getItemId() == R.id.action_supprimer) {
+                confirmerSuppression(t);
+                return true;
+            }
+            return false;
+        });
+        popup.show();
+    }
+
+    private void confirmerSuppression(Transaction t) {
+        new AlertDialog.Builder(this)
+                .setTitle("Supprimer « " + t.titre + " » ?")
+                .setMessage("Cette action est définitive.")
+                .setPositiveButton("Supprimer", (dialog, which) -> {
+                    boolean ok = databaseHelper.supprimerTransaction(t.id) > 0;
+                    Toast.makeText(this, ok ? R.string.toast_deleted : R.string.toast_error,
+                            Toast.LENGTH_SHORT).show();
+                    appliquerFiltre();
+                })
+                .setNegativeButton("Annuler", null)
+                .show();
     }
 
     // ------------------------------------------------------------------ filtre, tri et affichage
@@ -156,7 +210,7 @@ public class TransactionListActivity extends AppCompatActivity {
 
         List<Transaction> resultat = new ArrayList<>();
         long total = 0;
-        for (Transaction t : BudgetData.transactions) {
+        for (Transaction t : databaseHelper.afficherTransactions()) {
             boolean garder;
             if (position == FILTRE_REVENUS) {
                 garder = t.montantCentimes > 0;
@@ -178,7 +232,7 @@ public class TransactionListActivity extends AppCompatActivity {
 
         textCount.setText(getResources().getQuantityString(
                 R.plurals.nb_transactions, resultat.size(), resultat.size()));
-        textTotal.setText(TransactionUtils.formaterMontant(total, true));
+        textTotal.setText(TransactionUtils.formaterMontant(this, total, true));
     }
 
     // ------------------------------------------------------------------ menu d’options
@@ -218,7 +272,7 @@ public class TransactionListActivity extends AppCompatActivity {
             Insets barres = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
             toolbar.setPadding(toolbar.getPaddingLeft(), barres.top, toolbar.getPaddingRight(), 0);
-            v.setPadding(barres.left, 0, barres.right, barres.bottom);
+            v.setPadding(barres.left, 0, barres.right, 0);
             return insets;
         });
     }

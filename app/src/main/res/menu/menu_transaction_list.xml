@@ -4,7 +4,7 @@
  Fichier : menu_transaction_list.xml
  Description : Menu d’options de la liste : tri par date ou par montant
  Responsable(s) :
- - Nom Prénom
+ - Fatima azzehra
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">

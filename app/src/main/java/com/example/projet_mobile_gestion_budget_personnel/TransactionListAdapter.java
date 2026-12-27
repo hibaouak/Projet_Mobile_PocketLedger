@@ -3,7 +3,7 @@
  * Fichier : TransactionListAdapter.java
  * Description : Adaptateur (ArrayAdapter) qui affiche une transaction par ligne de la ListView
  * Responsable(s) :
- * - Nom Prénom
+ * - Fatima azzehra
  */
 package com.example.projet_mobile_gestion_budget_personnel;
 
@@ -14,6 +14,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -22,7 +23,6 @@ import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class TransactionListAdapter extends ArrayAdapter<Transaction> {
 
@@ -53,22 +53,20 @@ public class TransactionListAdapter extends ArrayAdapter<Transaction> {
 
         Transaction t = getItem(position);
         if (t != null) {
-            String titre = t.titre;
-            h.initiale.setText(titre == null || titre.isEmpty()
-                    ? "?" : titre.substring(0, 1).toUpperCase(Locale.getDefault()));
-            h.titre.setText(titre);
+            h.icone.setImageResource(TransactionUtils.iconeCategorie(t.categorie));
+            h.titre.setText(t.titre);
             h.categorie.setText(t.categorie);
             h.date.setText(TransactionUtils.formaterDate(t.date));
-            h.montant.setText(TransactionUtils.formaterMontant(t.montantCentimes, true));
+            h.montant.setText(TransactionUtils.formaterMontant(getContext(), t.montantCentimes, true));
             h.montant.setTextColor(ContextCompat.getColor(getContext(),
                     t.montantCentimes > 0 ? R.color.pl_income : R.color.pl_expense));
-            h.recurrente.setVisibility(TransactionUtils.estRecurrente(t) ? View.VISIBLE : View.GONE);
+            h.recurrente.setVisibility(t.recurrente ? View.VISIBLE : View.GONE);
         }
         return convertView;
     }
 
     private static class ViewHolder {
-        final TextView initiale;
+        final ImageView icone;
         final TextView titre;
         final TextView categorie;
         final TextView date;
@@ -76,7 +74,7 @@ public class TransactionListAdapter extends ArrayAdapter<Transaction> {
         final TextView recurrente;
 
         ViewHolder(View vue) {
-            initiale = vue.findViewById(R.id.textInitiale);
+            icone = vue.findViewById(R.id.imageCategorie);
             titre = vue.findViewById(R.id.textTitre);
             categorie = vue.findViewById(R.id.textCategorie);
             date = vue.findViewById(R.id.textDate);

@@ -4,7 +4,7 @@
  Fichier : menu_add_transaction.xml
  Description : Menu d’options du formulaire : réinitialiser ou mettre la date et l’heure actuelles
  Responsable(s) :
- - Nom Prénom
+ - Fatima azzehra
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">

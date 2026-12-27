@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PopupMenu ouvert par un appui long sur une ligne de la liste -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_modifier"
+        android:title="@string/menu_modifier" />
+    <item
+        android:id="@+id/action_supprimer"
+        android:title="@string/menu_supprimer" />
+</menu>

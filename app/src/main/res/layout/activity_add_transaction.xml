@@ -4,7 +4,7 @@
  Fichier : activity_add_transaction.xml
  Description : Interface graphique du formulaire d’ajout et de modification d’une transaction
  Responsable(s) :
- - Nom Prénom
+ - Fatima azzehra
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -20,7 +20,7 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_login_header"
+        android:background="@drawable/bg_entete"
         android:elevation="6dp"
         android:minHeight="?attr/actionBarSize"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
@@ -58,7 +58,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_login_card"
+                android:background="@drawable/bg_carte_bord"
                 android:elevation="5dp"
                 android:orientation="vertical"
                 android:padding="24dp">
@@ -86,7 +86,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_login_field"
+                    android:background="@drawable/bg_champ"
                     android:backgroundTint="@null"
                     android:hint="@string/hint_titre"
                     android:imeOptions="actionNext"
@@ -104,6 +104,7 @@
 
                 <!-- Montant -->
                 <TextView
+                    android:id="@+id/labelMontant"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
@@ -118,7 +119,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_login_field"
+                    android:background="@drawable/bg_champ"
                     android:backgroundTint="@null"
                     android:hint="@string/hint_montant"
                     android:imeOptions="actionDone"
@@ -197,7 +198,7 @@
                     android:minHeight="54dp"
                     android:paddingStart="16dp"
                     android:paddingEnd="44dp"
-                    android:popupBackground="@drawable/bg_login_card" />
+                    android:popupBackground="@drawable/bg_carte_bord" />
 
                 <!-- Date et heure -->
                 <LinearLayout
@@ -227,7 +228,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:background="@drawable/bg_login_field"
+                            android:background="@drawable/bg_champ"
                             android:backgroundTint="@null"
                             android:clickable="true"
                             android:focusable="true"
@@ -261,7 +262,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:background="@drawable/bg_login_field"
+                            android:background="@drawable/bg_champ"
                             android:backgroundTint="@null"
                             android:clickable="true"
                             android:focusable="true"
@@ -291,7 +292,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_login_button"
+                    android:background="@drawable/bg_bouton"
                     android:backgroundTint="@null"
                     android:minHeight="54dp"
                     android:text="@string/btn_save"

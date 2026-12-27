@@ -3,7 +3,7 @@
  * Fichier : AddTransactionActivity.java
  * Description : F4 : formulaire d’ajout et de modification d’une transaction (EditText, RadioButton, Spinner, CheckBox, DatePickerDialog, TimePickerDialog) avec cycle de vie
  * Responsable(s) :
- * - Nom Prénom
+ * - Fatima azzehra
  */
 package com.example.projet_mobile_gestion_budget_personnel;
 
@@ -28,6 +28,7 @@ import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -44,7 +45,6 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     // Clés et valeurs d’Intent convenues avec le groupe
     public static final String EXTRA_MODE = "mode";
-    public static final String EXTRA_TRANSACTION_INDEX = "transactionIndex";
     public static final String MODE_AJOUT = "ajout";
     public static final String MODE_MODIFICATION = "modification";
 
@@ -64,6 +64,7 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     private boolean modeModification;
     private Transaction aModifier;
+    private DatabaseHelper databaseHelper;
 
     // ================================================================== cycle de vie
 
@@ -72,13 +73,14 @@ public class AddTransactionActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Log.d(TAG, "onCreate() - recréation après rotation : " + (savedInstanceState != null));
 
+        databaseHelper = new DatabaseHelper(this);
+
         // Mode reçu par Intent : « ajout » (formulaire vide) ou « modification » (formulaire prérempli)
         String mode = getIntent().getStringExtra(EXTRA_MODE);
         modeModification = MODE_MODIFICATION.equals(mode);
         if (modeModification) {
-            int index = getIntent().getIntExtra(EXTRA_TRANSACTION_INDEX, -1);
-            aModifier = (index >= 0 && index < BudgetData.transactions.size())
-                    ? BudgetData.transactions.get(index) : null;
+            long id = getIntent().getLongExtra(Navigator.EXTRA_ID, -1);
+            aModifier = databaseHelper.chercherTransaction(id);
             if (aModifier == null) {
                 Toast.makeText(this, R.string.toast_not_found, Toast.LENGTH_SHORT).show();
                 finish();
@@ -107,6 +109,9 @@ public class AddTransactionActivity extends AppCompatActivity {
         textDate = findViewById(R.id.textDate);
         textHeure = findViewById(R.id.textHeure);
         checkRecurrente = findViewById(R.id.checkRecurrente);
+        TextView labelMontant = findViewById(R.id.labelMontant);
+        labelMontant.setText(getString(R.string.label_montant)
+                + " (" + TransactionUtils.devise(this) + ")");
         TextView btnSave = findViewById(R.id.btnSave);
         View btnCancel = findViewById(R.id.btnCancel);
 
@@ -158,6 +163,7 @@ public class AddTransactionActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
         super.onDestroy();
         Log.d(TAG, "onDestroy() - changement de configuration (rotation) : " + isChangingConfigurations());
     }
@@ -182,7 +188,7 @@ public class AddTransactionActivity extends AppCompatActivity {
                 radioDepense.setChecked(true);
             }
             spinnerCategorie.setSelection(indexCategorie(aModifier.categorie));
-            checkRecurrente.setChecked(TransactionUtils.estRecurrente(aModifier));
+            checkRecurrente.setChecked(aModifier.recurrente);
             calendrier.setTimeInMillis(aModifier.date);
         } else {
             editTitre.setText("");
@@ -272,22 +278,55 @@ public class AddTransactionActivity extends AppCompatActivity {
         long date = calendrier.getTimeInMillis();
         boolean recurrente = checkRecurrente.isChecked();
 
-        if (modeModification && aModifier != null) {
-            aModifier.titre = titre;
-            aModifier.categorie = categorie;
-            aModifier.montantCentimes = centimes;
-            aModifier.date = date;
-            TransactionUtils.definirRecurrente(aModifier, recurrente);
-            Toast.makeText(this, R.string.toast_updated, Toast.LENGTH_SHORT).show();
-        } else {
-            Transaction nouvelle = new Transaction(titre, categorie, centimes, date);
-            TransactionUtils.definirRecurrente(nouvelle, recurrente);
-            BudgetData.transactions.add(nouvelle);
-            Toast.makeText(this, R.string.toast_saved, Toast.LENGTH_SHORT).show();
-        }
+        long id = modeModification ? aModifier.id : -1;
+        Transaction t = new Transaction(id, titre, categorie, centimes, date, recurrente);
 
+        if (depasseBudget(t)) {
+            // show() n'attend pas la réponse : on enregistre DANS le bouton positif.
+            new AlertDialog.Builder(this)
+                    .setTitle("Budget dépassé")
+                    .setMessage("Avec cette dépense, vous dépassez le budget mensuel « "
+                            + categorie + " ». Enregistrer quand même ?")
+                    .setPositiveButton("Enregistrer", (dialog, which) -> sauvegarder(t))
+                    .setNegativeButton("Annuler", null)
+                    .show();
+        } else {
+            sauvegarder(t);
+        }
+    }
+
+    /** Vrai si l'alerte est activée dans Paramètres et si la dépense dépasse le budget du mois. */
+    private boolean depasseBudget(Transaction t) {
+        boolean alerteActive = getSharedPreferences(SettingsActivity.PREFS, MODE_PRIVATE)
+                .getBoolean("budget_alert", true);
+        if (!alerteActive || t.montantCentimes >= 0) {
+            return false;
+        }
+        long budget = databaseHelper.chercherBudget(t.categorie);
+        if (budget == 0) {
+            return false;   // pas de budget pour cette catégorie
+        }
+        Calendar debut = TransactionUtils.debutDuMois(t.date);
+        Calendar fin = TransactionUtils.debutDuMois(t.date);
+        fin.add(Calendar.MONTH, 1);
+        // En modification, l'ancienne valeur de la transaction ne doit pas compter.
+        long dejaDepense = databaseHelper.depensesCategorie(
+                t.categorie, debut.getTimeInMillis(), fin.getTimeInMillis(), t.id);
+        return dejaDepense - t.montantCentimes > budget;
+    }
+
+    private void sauvegarder(Transaction t) {
+        boolean ok = modeModification
+                ? databaseHelper.modifierTransaction(t) > 0      // UPDATE
+                : databaseHelper.ajouterTransaction(t) != -1;    // INSERT
+        if (!ok) {
+            Toast.makeText(this, R.string.toast_error, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, modeModification ? R.string.toast_updated : R.string.toast_saved,
+                Toast.LENGTH_SHORT).show();
         setResult(RESULT_OK);
-        finish();   // l’écran précédent relit la collection dans son onResume()
+        finish();   // l’écran précédent relit la base dans son onResume()
     }
 
     // ================================================================== menu d’options
