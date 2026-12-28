@@ -3,6 +3,7 @@ package com.example.projet_mobile_gestion_budget_personnel;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -12,17 +13,24 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.SwitchCompat;
 
+/*
+ * Projet : PocketLedger
+ * Fichier : SettingsActivity.java
+ * Rôle : F8 : paramètres (profil, devise, alerte de budget) et déconnexion
+ * Responsable : Salma
+ */
 public class SettingsActivity extends AppCompatActivity {
 
     public static final String PREFS = "pocketledger_prefs";
 
     private TextView tvAvatar, tvName, tvCurrencyValue;
-    private SwitchCompat swNotifications, swBudgetAlert, swDarkMode;
+    private SwitchCompat swBudgetAlert;
     private SharedPreferences prefs;
 
     private String userName = "";
@@ -31,33 +39,31 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT));
         setContentView(R.layout.activity_settings);
+        Navigator.ajusterEntete(findViewById(R.id.entete));
+        Navigator.installerBarre(this, Navigator.SETTINGS);
+        findViewById(R.id.btnSettingsBack).setOnClickListener(v -> finish());
 
         prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
 
         tvAvatar = findViewById(R.id.tvAvatar);
         tvName = findViewById(R.id.tvName);
         tvCurrencyValue = findViewById(R.id.tvCurrencyValue);
-        swNotifications = findViewById(R.id.swNotifications);
         swBudgetAlert = findViewById(R.id.swBudgetAlert);
-        swDarkMode = findViewById(R.id.swDarkMode);
 
         loadSettings();
 
         findViewById(R.id.tvEditProfile).setOnClickListener(v -> editProfile());
         findViewById(R.id.rowCurrency).setOnClickListener(v -> chooseCurrency());
-        findViewById(R.id.rowLanguage).setOnClickListener(v ->
-                Toast.makeText(this, "Disponible prochainement", Toast.LENGTH_SHORT).show());
         ((Button) findViewById(R.id.btnSaveSettings)).setOnClickListener(v -> saveSettings());
-        findViewById(R.id.btnLogout).setOnClickListener(v -> logout());
+        findViewById(R.id.btnLogout).setOnClickListener(v -> confirmLogout());
     }
 
     private void loadSettings() {
         userName = prefs.getString("user_name", "");
         currency = prefs.getString("currency", "MAD");
-        swNotifications.setChecked(prefs.getBoolean("notifications", true));
         swBudgetAlert.setChecked(prefs.getBoolean("budget_alert", true));
-        swDarkMode.setChecked(prefs.getBoolean("dark_mode", false));
         tvCurrencyValue.setText(currency);
         showName();
     }
@@ -110,25 +116,25 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void saveSettings() {
-        boolean dark = swDarkMode.isChecked();
-
         prefs.edit()
                 .putString("user_name", userName)
                 .putString("currency", currency)
-                .putBoolean("notifications", swNotifications.isChecked())
                 .putBoolean("budget_alert", swBudgetAlert.isChecked())
-                .putBoolean("dark_mode", dark)
                 .apply();
-
-        AppCompatDelegate.setDefaultNightMode(dark
-                ? AppCompatDelegate.MODE_NIGHT_YES
-                : AppCompatDelegate.MODE_NIGHT_NO);
 
         Toast.makeText(this, "Paramètres enregistrés", Toast.LENGTH_SHORT).show();
     }
 
+    private void confirmLogout() {
+        new AlertDialog.Builder(this)
+                .setTitle("Se déconnecter")
+                .setMessage("Voulez-vous vraiment vous déconnecter ?")
+                .setPositiveButton("Oui", (dialog, which) -> logout())
+                .setNegativeButton("Non", null)
+                .show();
+    }
+
     private void logout() {
-        prefs.edit().putBoolean("logged_in", false).apply();
         Intent i = new Intent(this, Login.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(i);

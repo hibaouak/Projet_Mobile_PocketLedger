@@ -199,4 +199,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("montantCentimes", montantCentimes);
         return db.update("budgets", values, "categorie = ?", new String[]{categorie});
     }
+
+    // =============================================== DELETE - Responsable : Salma
+
+    /** Supprime une transaction. Retourne le nombre de lignes supprimées. */
+    public int supprimerTransaction(long id) {
+        SQLiteDatabase db = getWritableDatabase();
+        return db.delete("transactions", "id = ?", new String[]{String.valueOf(id)});
+    }
 }
