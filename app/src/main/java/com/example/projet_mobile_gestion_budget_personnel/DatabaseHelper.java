@@ -176,4 +176,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 c.getLong(c.getColumnIndexOrThrow("date")),
                 c.getInt(c.getColumnIndexOrThrow("recurrente")) == 1);
     }
+
+    // =============================================== UPDATE - Responsable : Fatima
+
+    /** Modifie la transaction qui a l'id t.id. Retourne le nombre de lignes modifiées. */
+    public int modifierTransaction(Transaction t) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("titre", t.titre);
+        values.put("categorie", t.categorie);
+        values.put("montantCentimes", t.montantCentimes);
+        values.put("date", t.date);
+        values.put("recurrente", t.recurrente ? 1 : 0);
+        return db.update("transactions", values, "id = ?",
+                new String[]{String.valueOf(t.id)});
+    }
+
+    /** Modifie le budget mensuel d'une catégorie. Retourne le nombre de lignes modifiées. */
+    public int modifierBudget(String categorie, long montantCentimes) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("montantCentimes", montantCentimes);
+        return db.update("budgets", values, "categorie = ?", new String[]{categorie});
+    }
 }

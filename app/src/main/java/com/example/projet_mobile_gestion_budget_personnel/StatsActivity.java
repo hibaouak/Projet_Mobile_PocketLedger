@@ -1,85 +1,121 @@
 package com.example.projet_mobile_gestion_budget_personnel;
 
-import android.os.Bundle;
+import android.database.Cursor;
+import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
-import java.text.DateFormat;
 import java.text.NumberFormat;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
 /*
  * Projet : PocketLedger
  * Fichier : StatsActivity.java
- * Rôle : Afficher les statistiques du jour
+ * Rôle : F7 : afficher les statistiques du jour ou du mois
  * Responsable : Fatima Ouhsaine Ou Ichou
  */
 public class StatsActivity extends AppCompatActivity {
 
-    private final NumberFormat formatMontant =
-            NumberFormat.getNumberInstance(Locale.FRANCE);
+    private static final int PERIODE_JOUR = 0;   // position dans le Spinner
+
     private final NumberFormat formatPart =
             NumberFormat.getPercentInstance(Locale.FRANCE);
+
+    private Spinner spinnerPeriode;
+    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT));
         setContentView(R.layout.activity_stats);
+        Navigator.ajusterEntete(findViewById(R.id.entete));
+        Navigator.installerBarre(this, Navigator.STATS);
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets barres = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(barres.left, barres.top, barres.right, barres.bottom);
-            return insets;
-        });
-
-        formatMontant.setMinimumFractionDigits(2);
-        formatMontant.setMaximumFractionDigits(2);
+        databaseHelper = new DatabaseHelper(this);
         formatPart.setMaximumFractionDigits(1);
 
-        TextView dateJour = findViewById(R.id.txtStatsDate);
-        dateJour.setText(DateFormat.getDateInstance(DateFormat.LONG, Locale.FRANCE)
-                .format(new Date()));
+        spinnerPeriode = findViewById(R.id.spinnerPeriode);
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this, R.array.periodes, R.layout.item_spinner);
+        adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
+        spinnerPeriode.setAdapter(adapter);
+        spinnerPeriode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                afficherStatistiques();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
 
         findViewById(R.id.btnStatsBack).setOnClickListener(view -> finish());
-        afficherStatistiquesDuJour();
     }
 
-    private void afficherStatistiquesDuJour() {
-        // Données de démonstration du TP1.
-        String[] categories = {"Alimentation", "Transport", "Logement"};
-        int[] depenses = {300, 200, 300};
-        int revenus = 2000;
+    @Override
+    protected void onDestroy() {
+        if (databaseHelper != null) databaseHelper.close();
+        super.onDestroy();
+    }
 
-        int totalDepenses = 0;
-        for (int montant : depenses) {
-            totalDepenses += montant;
-        }
+    private void afficherStatistiques() {
+        boolean jour = spinnerPeriode.getSelectedItemPosition() == PERIODE_JOUR;
+        long maintenant = System.currentTimeMillis();
 
-        int solde = revenus - totalDepenses;
+        // Période : [debut, fin[
+        Calendar debut = jour ? TransactionUtils.debutDuJour() : TransactionUtils.debutDuMois(maintenant);
+        Calendar fin = (Calendar) debut.clone();
+        fin.add(jour ? Calendar.DAY_OF_MONTH : Calendar.MONTH, 1);
+
+        TextView titre = findViewById(R.id.txtStatsTitle);
+        TextView date = findViewById(R.id.txtStatsDate);
+        titre.setText(jour ? "Solde du jour" : "Solde du mois");
+        date.setText(new SimpleDateFormat(jour ? "d MMMM yyyy" : "MMMM yyyy", Locale.FRANCE)
+                .format(new Date(maintenant)));
+
+        long revenus = databaseHelper.totalRevenus(debut.getTimeInMillis(), fin.getTimeInMillis());
+        long depenses = databaseHelper.totalDepenses(debut.getTimeInMillis(), fin.getTimeInMillis());
+        long solde = revenus - depenses;
+
         TextView texteSolde = findViewById(R.id.txtStatsBalance);
         TextView texteRevenus = findViewById(R.id.txtStatsIncome);
         TextView texteDepenses = findViewById(R.id.txtStatsExpenses);
-
-        texteSolde.setText((solde > 0 ? "+" : "") + enMad(solde));
-        texteRevenus.setText("Revenus · " + enMad(revenus));
-        texteDepenses.setText("Dépenses · " + enMad(totalDepenses));
+        texteSolde.setText(TransactionUtils.formaterMontant(this, solde, true));
+        texteRevenus.setText("Revenus · " + TransactionUtils.formaterMontant(this, revenus, false));
+        texteDepenses.setText("Dépenses · " + TransactionUtils.formaterMontant(this, depenses, false));
 
         TableLayout tableau = findViewById(R.id.tableStatsCategories);
+        tableau.removeAllViews();
         ajouterLigne(tableau, "Catégorie", "Montant", "Part", true);
 
-        for (int i = 0; i < categories.length; i++) {
-            double part = totalDepenses == 0 ? 0 : (double) depenses[i] / totalDepenses;
-            ajouterLigne(tableau, categories[i], enMad(depenses[i]),
-                    formatPart.format(part), false);
+        Cursor c = databaseHelper.depensesParCategorie(debut.getTimeInMillis(), fin.getTimeInMillis());
+        while (c.moveToNext()) {
+            long montant = c.getLong(c.getColumnIndexOrThrow("total"));
+            ajouterLigne(tableau, c.getString(c.getColumnIndexOrThrow("categorie")),
+                    TransactionUtils.formaterMontant(this, montant, false),
+                    formatPart.format((double) montant / depenses), false);
+        }
+        c.close();
+
+        if (depenses == 0) {
+            ajouterLigne(tableau, "Aucune dépense", "", "", false);
         }
     }
 
@@ -106,9 +142,5 @@ public class StatsActivity extends AppCompatActivity {
             cellule.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         }
         return cellule;
-    }
-
-    private String enMad(int montant) {
-        return formatMontant.format(montant) + " MAD";
     }
 }
